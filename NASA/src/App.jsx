@@ -2,7 +2,9 @@ import React, { useEffect, useState} from "react";
 import Footer from "./components/Footer"
 import SideBar from "./components/SideBar"
 import Main from "./components/main"
-import { use } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faRocket } from "@fortawesome/free-solid-svg-icons";
+import { faStar } from "@fortawesome/free-solid-svg-icons";
 
 function App() {
   const [data, setDeta] = useState(null);
@@ -41,8 +43,19 @@ function App() {
   return (
     <div className="App">
      {data ? (<Main data={data} />) : (
-      <div className="loading">
-        <h1>Loading...</h1>
+      <div className="loading-container">
+        <div className="loading-container-icons">
+                  <div className="loading-rocket">
+          <FontAwesomeIcon icon={faRocket} />
+<div className="loading-stars">
+      {[...Array(3)].map((_, index) => (
+        <FontAwesomeIcon key={index} icon={faStar} className="star active" />
+      ))}
+</div>
+        </div>
+</div>
+
+        
         </div>)}
       {showSideBar && (
         <>

@@ -134,18 +134,54 @@ footer h1 i {
   font-weight: 200;
 }
 
-.loadingState {
+.loading-container {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
-  flex: 1;
+  align-items: center;
+  z-index: 1000;
+  text-align: center;
+
 }
 
-.loadingState i {
-  opacity: 0.2;
-  font-size: 3rem;
+.loading-container-icons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.loading-rocket {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 100;
+  color: white;
+  font-size: 50px;
+  width: 125px;
+
+}
+
+.loading-stars {
+  display: flex;
+  position: fixed;
+  z-index: 100;
+  font-size: 25px;
+
+}
+
+.star {
+  padding: 0 5px;
+}
+
+.active {
   animation: spin 1s linear infinite;
 }
+
 
 @keyframes spin {
   from {

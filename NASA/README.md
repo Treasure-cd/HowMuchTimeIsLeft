@@ -1,8 +1,14 @@
-# React + Vite
+# NASA APOD VIEWER APP
+A small react app that fetches NASA's Astronomy Picture of the Day by using their public API.
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## FEATURES  
+  - Uses NASA APOD API.
+  - Displays title, image and explanation.
+  - Built with React and Vite.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## SETUP
+  - Clone or download the repo.
+  - Create a .env file with  
+    ```VITE_NASA_API_KEY=your_api_key_here```
+  - Use `npm install` to install dependencies.
+  - Run with `npm run dev`
