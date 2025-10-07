@@ -1,14 +1,59 @@
 import React, { useState } from 'react';
 import { Sparkles, Zap, Copy, Check, Code2, Brain, Rocket } from 'lucide-react';
+import Editor from "@monaco-editor/react";
 
 export default function CodeExplainerUI() {
   const [copied, setCopied] = useState({ explanation: false, optimized: false });
   const [activeTab, setActiveTab] = useState('explain');
+  const [code, setCode] = useState("// Start typing...");
+  const [language, setLanguage] = useState('javascript')
+  const [loading, setLoading] = useState(false);
+  const [output, setOutput] = useState("");
 
   const handleCopy = (type) => {
     setCopied({ ...copied, [type]: true });
     setTimeout(() => setCopied({ ...copied, [type]: false }), 2000);
   };
+
+  const handleAIAction = async (mode) => {
+  if (loading) return; // prevent spamming
+
+  setActiveTab(mode);
+  setLoading(true);
+  console.log("AI action triggered:", mode);
+  
+  try {
+    const response = await fetch("/api/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${import.meta.env.VITE_OPENAI_KEY}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-3.5-turbo",
+        messages: [
+          { role: "system", content: "Explain this code:" },
+          { role: "user", content: code },
+        ],
+      }),
+    });
+
+    if (response.status === 429) {
+      setOutput("⚠️ You're sending requests too fast. Wait a bit and try again.");
+      return;
+    }
+
+    const data = await response.json();
+    console.log("Response data:", data);
+    setOutput(data.choices?.[0]?.message?.content || "No result.");
+  } catch (err) {
+    console.error(err);
+    setOutput("❌ Error fetching AI response.");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white">
@@ -22,14 +67,14 @@ export default function CodeExplainerUI() {
       <div className="relative z-10 container mx-auto px-4 py-8 max-w-7xl">
         {/* Header */}
         <header className="text-center mb-12">
-          <div className="inline-flex items-center gap-3 mb-4 px-6 py-2 rounded-full bg-gradient-to-r from-teal-500/20 to-blue-500/20 border border-teal-500/30 backdrop-blur-sm">
+          <div className="inline-flex items-center gap-3 mb-4 px-6 py-2 rounded-full bg-slate-950 backdrop-blur-sm">
             <Code2 className="w-5 h-5 text-teal-400" />
             <span className="text-sm font-medium bg-gradient-to-r from-teal-400 to-blue-400 bg-clip-text text-transparent">
               AI-Powered Code Analysis
             </span>
           </div>
           <h1 className="text-6xl font-bold mb-4 bg-gradient-to-r from-teal-400 via-blue-400 to-teal-400 bg-clip-text text-transparent animate-gradient bg-[length:200%_auto]">
-            CodeSense
+            Codesplain
           </h1>
           <p className="text-slate-400 text-lg max-w-2xl mx-auto">
             Understand any code instantly. Get explanations and optimizations powered by AI.
@@ -40,56 +85,50 @@ export default function CodeExplainerUI() {
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Left Panel - Code Input */}
           <div className="space-y-4">
-            <div className="bg-slate-900/50 backdrop-blur-xl rounded-2xl border border-slate-800/50 shadow-2xl overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800/50 bg-slate-900/80">
-                <div className="flex items-center gap-3">
-                  <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
-                  </div>
-                  <span className="text-sm text-slate-400 font-medium">input.js</span>
-                </div>
-                <select className="bg-slate-800/50 border border-slate-700/50 rounded-lg px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-teal-500/50">
-                  <option>JavaScript</option>
-                  <option>Python</option>
-                  <option>TypeScript</option>
-                  <option>Java</option>
-                  <option>C++</option>
-                  <option>Go</option>
-                </select>
-              </div>
-              
-              {/* Placeholder for Monaco Editor */}
-              <div className="p-6 min-h-[400px] font-mono text-sm bg-slate-950/50">
-                <div className="text-slate-500">
-                  <span className="text-purple-400">function</span> <span className="text-teal-400">fibonacci</span>
-                  <span className="text-slate-400">(</span>
-                  <span className="text-blue-400">n</span>
-                  <span className="text-slate-400">) {"{"}</span>
-                  <br />
-                  <span className="ml-4 text-purple-400">if</span> <span className="text-slate-400">(</span>
-                  <span className="text-blue-400">n</span> <span className="text-slate-400">&lt;= 1) </span>
-                  <span className="text-purple-400">return</span> <span className="text-blue-400">n</span>
-                  <span className="text-slate-400">;</span>
-                  <br />
-                  <span className="ml-4 text-purple-400">return</span> <span className="text-teal-400">fibonacci</span>
-                  <span className="text-slate-400">(</span>
-                  <span className="text-blue-400">n</span> <span className="text-slate-400">- 1) +</span> <span className="text-teal-400">fibonacci</span>
-                  <span className="text-slate-400">(</span>
-                  <span className="text-blue-400">n</span> <span className="text-slate-400">- 2);</span>
-                  <br />
-                  <span className="text-slate-400">{"}"}</span>
-                  <br /><br />
-                  <span className="text-slate-600">// Replace this with Monaco Editor instance</span>
-                </div>
-              </div>
-            </div>
+                <div className="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden shadow-lg">
+                <div className="p-3 border-t border-slate-950 text-left text-slate-400 text-xs bg-slate-950">
+                  <span className='mr-70 ml-5'>
+                    Write or paste code here...
+                    </span>
+                  <select
+                      id="language-select"
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value)}
+                      className='border-black border-1 rounded-md p-1 cursor-pointer'
+                    >
+                      <option value="" className='bg-slate-950 cursor-pointer'>Select a language</option>
+                      <option value="typescript" className='bg-slate-950 cursor-pointer'>TypeScript</option>
+                      <option value="javascript" className='bg-slate-950 cursor-pointer'>JavaScript</option>
+                      <option value="css" className='bg-slate-950 cursor-pointer'>CSS</option>
+                      <option value="scss" className='bg-slate-950 cursor-pointer'>SCSS</option>
+                      <option value="json" className='bg-slate-950 cursor-pointer'>JSON</option>
+                      <option value="html" className='bg-slate-950 cursor-pointer'>HTML</option>
+                    </select>
 
+
+                </div>
+                  <Editor
+                  height="400px"
+                  language={language}
+                  value={code}
+                  onChange={(value) => setCode(value ?? "")}
+                  theme="vs-dark"
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    automaticLayout: true,
+                    scrollBeyondLastLine: false,
+                    padding: {top: 15}
+                  }}
+                />
+                <div className="p-3 border-t border-slate-950 text-right text-slate-400 text-xs bg-slate-950">
+                  {code.length} characters
+                </div>
+         </div>
             {/* Action Buttons */}
             <div className="flex gap-3">
               <button 
-                onClick={() => setActiveTab('explain')}
+                onClick={() => handleAIAction("explain")}
                 className="flex-1 group relative overflow-hidden bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 rounded-xl px-6 py-4 font-semibold shadow-lg shadow-teal-500/25 transition-all duration-300 hover:shadow-teal-500/40 hover:scale-[1.02]"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
@@ -100,7 +139,7 @@ export default function CodeExplainerUI() {
               </button>
               
               <button 
-                onClick={() => setActiveTab('optimize')}
+                onClick={() => handleAIAction("optimize")}
                 className="flex-1 group relative overflow-hidden bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 rounded-xl px-6 py-4 font-semibold shadow-lg shadow-blue-500/25 transition-all duration-300 hover:shadow-blue-500/40 hover:scale-[1.02]"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
@@ -118,7 +157,7 @@ export default function CodeExplainerUI() {
               {/* Tabs */}
               <div className="flex border-b border-slate-800/50 bg-slate-900/80">
                 <button
-                  onClick={() => setActiveTab('explain')}
+                  onClick={() => setActiveTab("explain")}
                   className={`flex-1 px-6 py-4 font-medium transition-all duration-300 ${
                     activeTab === 'explain'
                       ? 'text-teal-400 border-b-2 border-teal-400 bg-slate-800/30'
@@ -131,7 +170,7 @@ export default function CodeExplainerUI() {
                   </div>
                 </button>
                 <button
-                  onClick={() => setActiveTab('optimize')}
+                  onClick={() => setActiveTab("optimize")}
                   className={`flex-1 px-6 py-4 font-medium transition-all duration-300 ${
                     activeTab === 'optimize'
                       ? 'text-blue-400 border-b-2 border-blue-400 bg-slate-800/30'
@@ -160,10 +199,12 @@ export default function CodeExplainerUI() {
                     </div>
                     
                     <div className="space-y-3 text-slate-300 text-sm leading-relaxed">
-                      <p className="font-medium text-slate-200">Example breakdown:</p>
                       <div className="pl-4 border-l-2 border-teal-500/30 space-y-2">
-                        <p><span className="text-teal-400 font-mono">Line 1-2:</span> Function definition and base case check</p>
-                        <p><span className="text-teal-400 font-mono">Line 3:</span> Recursive calls to calculate Fibonacci sequence</p>
+                      {loading ? (
+                          <p className="text-slate-400">AI is thinking...</p>
+                        ) : (
+                          <pre className="whitespace-pre-wrap text-slate-300">{output}</pre>
+                        )}
                       </div>
                     </div>
 
